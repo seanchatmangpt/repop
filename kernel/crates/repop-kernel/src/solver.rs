@@ -7,8 +7,7 @@
 //! off the hot-path contract.
 
 use crate::boundary::{
-    le_mask_borrow_form, nan_poison, ordered_key_f64, GPM_RATE_F64, GEO_RADIUS_F64,
-    NTE_LIMIT_F64,
+    le_mask_borrow_form, nan_poison, ordered_key_f64, GEO_RADIUS_F64, GPM_RATE_F64, NTE_LIMIT_F64,
 };
 use crate::pin::{METRIC_WORD_GEO, METRIC_WORD_GPM, METRIC_WORD_NTE};
 
@@ -256,14 +255,25 @@ mod differential {
             frame[METRIC_WORD_GPM] = g.to_bits();
             frame[METRIC_WORD_GEO] = e.to_bits();
             // mutated solver: NTE limit doubled — must produce disagreements
-            let got = if n > NTE_LIMIT_F64 * 2.0 { 1 } else {
-                if g > GPM_RATE_F64 { 2 } else if e > GEO_RADIUS_F64 { 3 } else { 0 }
+            let got = if n > NTE_LIMIT_F64 * 2.0 {
+                1
+            } else {
+                if g > GPM_RATE_F64 {
+                    2
+                } else if e > GEO_RADIUS_F64 {
+                    3
+                } else {
+                    0
+                }
             };
             let want = oracle(n, g, e);
             if got != want {
                 disagreements += 1;
             }
         }
-        assert!(disagreements > 0, "mutated predicate produced NO disagreements — court is vacuous");
+        assert!(
+            disagreements > 0,
+            "mutated predicate produced NO disagreements — court is vacuous"
+        );
     }
 }

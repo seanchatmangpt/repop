@@ -204,11 +204,7 @@ pub fn keyed_digest(key: &[u8; 32], data: &[u8]) -> Result<[u8; 32], KeyedError>
 
     // Keyed mode: initial chaining value is the key itself (spec).
     let mut cv: [u32; 8] = core::array::from_fn(|i| {
-        u32::from_le_bytes(
-            key[i * 4..(i + 1) * 4]
-                .try_into()
-                .expect("4-byte slice"),
-        )
+        u32::from_le_bytes(key[i * 4..(i + 1) * 4].try_into().expect("4-byte slice"))
     });
 
     let num_blocks = data.len().div_ceil(64).max(1);

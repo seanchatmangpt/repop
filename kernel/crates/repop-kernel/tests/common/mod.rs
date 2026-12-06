@@ -73,7 +73,11 @@ fn next_boundary_f64(rng: &mut SplitMix64, limit: f64) -> f64 {
             let k = (rng.next_u64() % 7) as i32 - 3;
             let mut v = limit;
             for _ in 0..k.abs() {
-                v = if k < 0 { f64_from_bits_down(v) } else { f64_from_bits_up(v) };
+                v = if k < 0 {
+                    f64_from_bits_down(v)
+                } else {
+                    f64_from_bits_up(v)
+                };
             }
             v
         }
@@ -83,13 +87,21 @@ fn next_boundary_f64(rng: &mut SplitMix64, limit: f64) -> f64 {
 #[inline]
 fn f64_from_bits_up(v: f64) -> f64 {
     let b = v.to_bits();
-    if v >= 0.0 { f64::from_bits(b + 1) } else { f64::from_bits(b - 1) }
+    if v >= 0.0 {
+        f64::from_bits(b + 1)
+    } else {
+        f64::from_bits(b - 1)
+    }
 }
 
 #[inline]
 fn f64_from_bits_down(v: f64) -> f64 {
     let b = v.to_bits();
-    if v > 0.0 { f64::from_bits(b - 1) } else { f64::from_bits(b + 1) }
+    if v > 0.0 {
+        f64::from_bits(b - 1)
+    } else {
+        f64::from_bits(b + 1)
+    }
 }
 
 pub fn gen_corpus(lane_id: u64, n: usize) -> Vec<CorpusRow> {

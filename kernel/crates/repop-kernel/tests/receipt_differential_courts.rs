@@ -10,11 +10,11 @@
 mod common;
 
 use common::{gen_corpus, LANE_RECEIPT};
-use repop_kernel::receipt::{
-    fold, receipt_leaf, DeltaS, DELTA_DOMAIN_TAG, UNSEALED_RECEIPT_LEN,
-};
-use repop_kernel::receipt::{PhiLease, UnsealedReceipt, UNSEALED_RECEIPT_MAGIC, UNSEALED_RECEIPT_VERSION};
 use repop_kernel::receipt::ReceiptError;
+use repop_kernel::receipt::{fold, receipt_leaf, DeltaS, DELTA_DOMAIN_TAG, UNSEALED_RECEIPT_LEN};
+use repop_kernel::receipt::{
+    PhiLease, UnsealedReceipt, UNSEALED_RECEIPT_MAGIC, UNSEALED_RECEIPT_VERSION,
+};
 
 /// Build a canonical delta + lease from corpus rows (deterministic).
 fn specimen(row: &common::CorpusRow) -> (DeltaS, PhiLease) {
@@ -49,7 +49,10 @@ fn wire_size_magic_version_pin() {
         assert_eq!(bytes.len(), UNSEALED_RECEIPT_LEN, "229B wire pin");
         assert_eq!(&bytes[0..4], &UNSEALED_RECEIPT_MAGIC, "CGRU magic pin");
         assert_eq!(bytes[4], UNSEALED_RECEIPT_VERSION, "tier version byte pin");
-        assert_eq!(repop_kernel::receipt::UnsealedReceipt::from_bytes(&bytes).is_ok(), true);
+        assert_eq!(
+            repop_kernel::receipt::UnsealedReceipt::from_bytes(&bytes).is_ok(),
+            true
+        );
     }
 }
 
@@ -70,7 +73,8 @@ fn tier_byte_mutation_is_refused() {
         // Magic truncation is refused too (first tier byte flip).
         let mut corrupt2 = bytes;
         corrupt2[0] ^= 0x01;
-        match UnsealedReceipt::from_bytes(&corrupt2) {            Err(ReceiptError::BadMagic(_)) => {}
+        match UnsealedReceipt::from_bytes(&corrupt2) {
+            Err(ReceiptError::BadMagic(_)) => {}
             other => panic!("corrupt magic must BadMagic, got {other:?}"),
         }
     }
@@ -87,7 +91,9 @@ fn digest_binds_every_covered_byte() {
             corrupt[probe] = corrupt[probe].wrapping_add(1);
             match UnsealedReceipt::from_bytes(&corrupt) {
                 Err(ReceiptError::DigestMismatch) => {}
-                other => panic!("covered-byte mutation at {probe} must DigestMismatch, got {other:?}"),
+                other => {
+                    panic!("covered-byte mutation at {probe} must DigestMismatch, got {other:?}")
+                }
             }
         }
     }
@@ -119,7 +125,11 @@ fn admissions_root_order_and_determinism() {
     assert_eq!(fold(&leaves[..1]), leaves[0]);
     // semantic pin: matches the plain textbook binary fold (odd node
     // promoted) — pins the blocking factor, not just order properties.
-    assert_eq!(fwd, mirror_fold(&leaves), "fold must match textbook semantics");
+    assert_eq!(
+        fwd,
+        mirror_fold(&leaves),
+        "fold must match textbook semantics"
+    );
 }
 
 /// Independent reference: standard binary Merkle fold, odd trailing node

@@ -1,12 +1,8 @@
 //! `IntentFrame` — 64B wire envelope carrying a solver intent.
 
 use crate::endian as le;
-use crate::layout_spec::{
-    INTENT_FIELDS, INTENT_MAGIC, LAYOUT_VERSION,
-};
-use crate::{
-    AbiError, FRAME_SIZE,
-};
+use crate::layout_spec::{INTENT_FIELDS, INTENT_MAGIC, LAYOUT_VERSION};
+use crate::{AbiError, FRAME_SIZE};
 
 /// 64B intent envelope. Layout: [`crate::layout_spec::INTENT_FIELDS`].
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -92,16 +88,24 @@ impl IntentFrame {
     pub fn decode(buf: &[u8; FRAME_SIZE]) -> Result<Self, AbiError> {
         let magic = le::get_u16(buf, INTENT_FIELDS[0].offset);
         if magic != INTENT_MAGIC {
-            return Err(AbiError::BadMagic { expected: INTENT_MAGIC, observed: magic });
+            return Err(AbiError::BadMagic {
+                expected: INTENT_MAGIC,
+                observed: magic,
+            });
         }
         let version = le::get_u16(buf, INTENT_FIELDS[1].offset);
         if version != LAYOUT_VERSION {
-            return Err(AbiError::BadVersion { expected: LAYOUT_VERSION, observed: version });
+            return Err(AbiError::BadVersion {
+                expected: LAYOUT_VERSION,
+                observed: version,
+            });
         }
         Self::verify_digest(buf)?;
         let reserved = le::get_u16(buf, INTENT_FIELDS[10].offset);
         if reserved != 0 {
-            return Err(AbiError::NonZeroReserved { offset: INTENT_FIELDS[10].offset });
+            return Err(AbiError::NonZeroReserved {
+                offset: INTENT_FIELDS[10].offset,
+            });
         }
         Ok(Self {
             magic,
@@ -158,7 +162,15 @@ mod tests {
     use super::*;
 
     fn sample(seq: u16) -> IntentFrame {
-        IntentFrame::new(3, 0xA20C_0FFE_E5A7_E000, 0.75, -1.5, *b"issuer01", [9u8; 16], seq)
+        IntentFrame::new(
+            3,
+            0xA20C_0FFE_E5A7_E000,
+            0.75,
+            -1.5,
+            *b"issuer01",
+            [9u8; 16],
+            seq,
+        )
     }
 
     #[test]

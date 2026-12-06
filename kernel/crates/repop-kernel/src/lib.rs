@@ -27,19 +27,17 @@ pub use lease::{Fresh, Lease, Spent};
 pub use receipt::{emit, fold, UnsealedReceipt};
 /// Closed refusal taxonomy (P3).
 pub use refuse::Refusal;
-/// Per-entity CAS registry + admissions accumulator (P3).
-pub use state::{Admissions, Registry};
 /// `cas` alias: the C5 court contract names the CAS surface
 /// `repop_kernel::cas` (tests/cas_differential_courts.rs pins).
 pub use state as cas;
+/// Per-entity CAS registry + admissions accumulator (P3).
+pub use state::{Admissions, Registry};
 
 pub use boundary::{
     assert_thresholds_live, le_mask_borrow_form, nan_poison, ordered_key_f64, GEO_RADIUS_F64,
     GPM_RATE_F64, NAN_POISON_KEY, NTE_LIMIT_F64,
 };
-pub use pin::{
-    METRIC_WORD_GEO, METRIC_WORD_GPM, METRIC_WORD_NTE, WORD_PIN_STANDING,
-};
+pub use pin::{METRIC_WORD_GEO, METRIC_WORD_GPM, METRIC_WORD_NTE, WORD_PIN_STANDING};
 pub use solver::{cold_validate, evaluate, VerdictCode};
 
 #[cfg(test)]

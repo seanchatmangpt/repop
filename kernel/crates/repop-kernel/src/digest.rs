@@ -31,11 +31,7 @@ pub trait Digest256 {
     /// The vendored fallback refuses input over one chunk (1024 B) with a
     /// typed error — never truncates. The upstream implementation accepts
     /// any length.
-    fn digest_keyed(
-        &self,
-        key: &[u8; 32],
-        data: &[u8],
-    ) -> Result<[u8; 32], KeyedDigestError>;
+    fn digest_keyed(&self, key: &[u8; 32], data: &[u8]) -> Result<[u8; 32], KeyedDigestError>;
 }
 
 /// Typed refusal from the keyed digest seam.
@@ -59,11 +55,7 @@ impl Digest256 for UpstreamBlake3 {
         blake3::hash(data).into()
     }
 
-    fn digest_keyed(
-        &self,
-        key: &[u8; 32],
-        data: &[u8],
-    ) -> Result<[u8; 32], KeyedDigestError> {
+    fn digest_keyed(&self, key: &[u8; 32], data: &[u8]) -> Result<[u8; 32], KeyedDigestError> {
         Ok(blake3::Hasher::new_keyed(key)
             .update(data)
             .finalize()
@@ -87,17 +79,12 @@ impl Digest256 for VendoredKeyedBlake3 {
         keyed_blake3::hash_unkeyed(data)
     }
 
-    fn digest_keyed(
-        &self,
-        key: &[u8; 32],
-        data: &[u8] ,
-    ) -> Result<[u8; 32], KeyedDigestError> {
-        keyed_blake3::keyed_digest(key, data)
-            .map_err(|e| KeyedDigestError::InputTooLong {
-                observed: match e {
-                    keyed_blake3::KeyedError::InputTooLong { observed } => observed,
-                },
-            })
+    fn digest_keyed(&self, key: &[u8; 32], data: &[u8]) -> Result<[u8; 32], KeyedDigestError> {
+        keyed_blake3::keyed_digest(key, data).map_err(|e| KeyedDigestError::InputTooLong {
+            observed: match e {
+                keyed_blake3::KeyedError::InputTooLong { observed } => observed,
+            },
+        })
     }
 }
 

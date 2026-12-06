@@ -11,8 +11,8 @@
 mod common;
 
 use common::{gen_corpus, LANE_CAS};
-use repop_kernel::Refusal;
 use repop_kernel::cas::Registry;
+use repop_kernel::Refusal;
 
 #[test]
 fn adopt_bumps_versions_monotonically() {
@@ -39,7 +39,11 @@ fn adopt_bumps_body() {
         assert_eq!(v1, v0 + 1, "adopt bumps by exactly 1 (row {i})");
         // Stale expect refused with the winning version in `actual`.
         match registry.adopt(row.entity, 0) {
-            Err(Refusal::VersionConflict { entity, expected, actual }) => {
+            Err(Refusal::VersionConflict {
+                entity,
+                expected,
+                actual,
+            }) => {
                 assert_eq!(entity, row.entity);
                 assert_eq!(expected, 0);
                 assert_eq!(actual, v1, "refusal carries the winning version");
@@ -127,9 +131,16 @@ fn refusal_typing_closed_taxonomy() {
     // P5 gates row `refusal-typing`: refusals are a closed enum; each class
     // is distinct and replayable from fields alone (no strings, no catch-all).
     let classes: [&dyn Fn() -> Refusal; 4] = [
-        &|| Refusal::VersionConflict { entity: 1, expected: 2, actual: 3 },
+        &|| Refusal::VersionConflict {
+            entity: 1,
+            expected: 2,
+            actual: 3,
+        },
         &|| Refusal::LeaseAlreadySpent,
-        &|| Refusal::ReceiptSequenceGap { expected: 4, got: 5 },
+        &|| Refusal::ReceiptSequenceGap {
+            expected: 4,
+            got: 5,
+        },
         &|| Refusal::RegistryExhausted,
         // (VersionOverflow checked in the monotonic-law court)
     ] as [&dyn Fn() -> Refusal; 4];
@@ -140,8 +151,17 @@ fn refusal_typing_closed_taxonomy() {
         }
     }
     // replayable-from-fields law: VersionConflict fields reconstruct it.
-    let c = Refusal::VersionConflict { entity: 7, expected: 3, actual: 4 };
-    let Refusal::VersionConflict { entity, expected, actual } = c else {
+    let c = Refusal::VersionConflict {
+        entity: 7,
+        expected: 3,
+        actual: 4,
+    };
+    let Refusal::VersionConflict {
+        entity,
+        expected,
+        actual,
+    } = c
+    else {
         unreachable!()
     };
     assert_eq!((entity, expected, actual), (7, 3, 4));

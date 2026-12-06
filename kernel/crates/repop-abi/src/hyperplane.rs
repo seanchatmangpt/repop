@@ -92,16 +92,24 @@ impl HyperplaneRegister {
     pub fn decode(buf: &[u8; FRAME_SIZE]) -> Result<Self, AbiError> {
         let magic = le::get_u16(buf, HYPERPLANE_FIELDS[0].offset);
         if magic != HYPERPLANE_MAGIC {
-            return Err(AbiError::BadMagic { expected: HYPERPLANE_MAGIC, observed: magic });
+            return Err(AbiError::BadMagic {
+                expected: HYPERPLANE_MAGIC,
+                observed: magic,
+            });
         }
         let version = le::get_u16(buf, HYPERPLANE_FIELDS[1].offset);
         if version != LAYOUT_VERSION {
-            return Err(AbiError::BadVersion { expected: LAYOUT_VERSION, observed: version });
+            return Err(AbiError::BadVersion {
+                expected: LAYOUT_VERSION,
+                observed: version,
+            });
         }
         Self::verify_digest(buf)?;
         let reserved = le::get_u16(buf, HYPERPLANE_FIELDS[11].offset);
         if reserved != 0 {
-            return Err(AbiError::NonZeroReserved { offset: HYPERPLANE_FIELDS[11].offset });
+            return Err(AbiError::NonZeroReserved {
+                offset: HYPERPLANE_FIELDS[11].offset,
+            });
         }
         Ok(Self {
             magic,

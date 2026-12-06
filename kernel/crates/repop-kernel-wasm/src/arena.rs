@@ -13,9 +13,9 @@
 //! `wasm32-unknown-unknown` module starts with one 64KiB page, so any
 //! arena use beyond the static data's tail of page 0 forces an early grow.
 
-use core::alloc::Layout;
 #[cfg(target_arch = "wasm32")]
 use core::alloc::GlobalAlloc;
+use core::alloc::Layout;
 use core::ptr;
 use core::sync::atomic::{AtomicUsize, Ordering};
 

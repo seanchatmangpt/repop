@@ -6,9 +6,11 @@
 
 mod common;
 
-use common::{encode_frame, gen_corpus, oracle_mirror, SplitMix64, MASTER_SEED, LANE_BOUNDARY};
+use common::{encode_frame, gen_corpus, oracle_mirror, SplitMix64, LANE_BOUNDARY, MASTER_SEED};
+use repop_kernel::boundary::{
+    assert_thresholds_live, le_mask_borrow_form, ordered_key_f64, NAN_POISON_KEY,
+};
 use repop_kernel::VerdictCode;
-use repop_kernel::boundary::{assert_thresholds_live, le_mask_borrow_form, ordered_key_f64, NAN_POISON_KEY};
 use repop_kernel::{evaluate, METRIC_WORD_GEO, METRIC_WORD_GPM, METRIC_WORD_NTE};
 
 const CORPUS_N: usize = 1024;
@@ -43,9 +45,17 @@ fn key_total_order_holds_across_sweep() {
     // ordered_key_f64 must reproduce the f64 total order exactly (NaN maps to
     // the poison key, checked separately).
     let mut xs: Vec<f64> = vec![
-        0.0, 1.0, -1.0, common::NTE_LIMIT, common::GPM_RATE,
-        common::GEO_RADIUS, f64::MIN, f64::MAX, f64::NEG_INFINITY,
-        f64::INFINITY, 5e-324,
+        0.0,
+        1.0,
+        -1.0,
+        common::NTE_LIMIT,
+        common::GPM_RATE,
+        common::GEO_RADIUS,
+        f64::MIN,
+        f64::MAX,
+        f64::NEG_INFINITY,
+        f64::INFINITY,
+        5e-324,
     ];
     xs.extend(gen_corpus(LANE_BOUNDARY, CORPUS_N).iter().map(|r| r.nte));
     // ±0.0 adjacency (documented in src/boundary.rs): keys differ by 1 but are
@@ -108,10 +118,18 @@ fn draw(rng: &mut SplitMix64) -> f64 {
 
 fn ulp_up(v: f64) -> f64 {
     let b = v.to_bits();
-    f64::from_bits(if b >= 0x8000_0000_0000_0000 { b - 1 } else { b + 1 })
+    f64::from_bits(if b >= 0x8000_0000_0000_0000 {
+        b - 1
+    } else {
+        b + 1
+    })
 }
 
 fn ulp_down(v: f64) -> f64 {
     let b = v.to_bits();
-    f64::from_bits(if b >= 0x8000_0000_0000_0000 { b + 1 } else { b - 1 })
+    f64::from_bits(if b >= 0x8000_0000_0000_0000 {
+        b + 1
+    } else {
+        b - 1
+    })
 }

@@ -88,11 +88,17 @@ impl ReceiptFrame {
     pub fn decode(buf: &[u8; FRAME_SIZE]) -> Result<Self, AbiError> {
         let magic = le::get_u16(buf, RECEIPT_FIELDS[0].offset);
         if magic != RECEIPT_MAGIC {
-            return Err(AbiError::BadMagic { expected: RECEIPT_MAGIC, observed: magic });
+            return Err(AbiError::BadMagic {
+                expected: RECEIPT_MAGIC,
+                observed: magic,
+            });
         }
         let version = le::get_u16(buf, RECEIPT_FIELDS[1].offset);
         if version != LAYOUT_VERSION {
-            return Err(AbiError::BadVersion { expected: LAYOUT_VERSION, observed: version });
+            return Err(AbiError::BadVersion {
+                expected: LAYOUT_VERSION,
+                observed: version,
+            });
         }
         let alg_id = le::get_u16(buf, RECEIPT_FIELDS[2].offset);
         if alg_id != ALG_ID_KEYED_BLAKE3 && alg_id != ALG_ID_ML_DSA_65 {
@@ -101,11 +107,15 @@ impl ReceiptFrame {
         Self::verify_digest(buf)?;
         let flags = le::get_u16(buf, RECEIPT_FIELDS[3].offset);
         if flags != 0 {
-            return Err(AbiError::NonZeroReserved { offset: RECEIPT_FIELDS[3].offset });
+            return Err(AbiError::NonZeroReserved {
+                offset: RECEIPT_FIELDS[3].offset,
+            });
         }
         let payload_len = le::get_u16(buf, RECEIPT_FIELDS[7].offset);
         if payload_len != 0 {
-            return Err(AbiError::NonZeroReserved { offset: RECEIPT_FIELDS[7].offset });
+            return Err(AbiError::NonZeroReserved {
+                offset: RECEIPT_FIELDS[7].offset,
+            });
         }
         Ok(Self {
             magic,
@@ -146,7 +156,9 @@ impl ReceiptFrame {
     /// A zero binding would "verify" an absent receipt — refused.
     pub fn validate(&self) -> Result<(), AbiError> {
         if self.alg_id != ALG_ID_KEYED_BLAKE3 && self.alg_id != ALG_ID_ML_DSA_65 {
-            return Err(AbiError::UnsupportedAlgorithm { observed: self.alg_id });
+            return Err(AbiError::UnsupportedAlgorithm {
+                observed: self.alg_id,
+            });
         }
         if self.binding == [0u8; 32] {
             return Err(AbiError::DegenerateNormal);

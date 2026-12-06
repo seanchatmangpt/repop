@@ -10,7 +10,6 @@
 
 #![no_std]
 
-
 use crate::digest;
 
 /// Delta domain tag: 8-byte versioned domain separator (cgap §3.1 parity —

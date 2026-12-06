@@ -14,8 +14,7 @@ pub const METRIC_WORD_GEO: usize = 3;
 
 /// Standing marker for the pins above. Never referenced by hot-path code;
 /// exists so courts can assert the UNVERIFIED status is visible, not silent.
-pub const WORD_PIN_STANDING: &str =
-    "UNVERIFIED-vs-P1: metric words 1/2/3 provisional, see pin.rs";
+pub const WORD_PIN_STANDING: &str = "UNVERIFIED-vs-P1: metric words 1/2/3 provisional, see pin.rs";
 
 #[cfg(test)]
 mod tests {

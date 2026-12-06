@@ -10,9 +10,7 @@
 
 use core::mem::offset_of;
 
-use crate::{
-    DIGEST_OFFSET, DIGEST_SPAN, FRAME_SIZE, FNV1A32_OFFSET_BASIS, FNV1A32_PRIME,
-};
+use crate::{DIGEST_OFFSET, DIGEST_SPAN, FNV1A32_OFFSET_BASIS, FNV1A32_PRIME, FRAME_SIZE};
 
 /// Field classification for a [`FieldSpec`] row (mirror-projection enum).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,17 +63,72 @@ pub const ALG_ID_ML_DSA_65: u16 = 0x0001;
 
 /// IntentFrame layout table (offsets in bytes).
 pub const INTENT_FIELDS: [FieldSpec; 11] = [
-    FieldSpec { offset: 0, width: 2, name: "magic", kind: FieldKind::U16 },
-    FieldSpec { offset: 2, width: 2, name: "version", kind: FieldKind::U16 },
-    FieldSpec { offset: 4, width: 2, name: "intent_kind", kind: FieldKind::U16 },
-    FieldSpec { offset: 6, width: 2, name: "flags", kind: FieldKind::U16 },
-    FieldSpec { offset: 8, width: 8, name: "hyperplane_id", kind: FieldKind::U64 },
-    FieldSpec { offset: 16, width: 8, name: "threshold", kind: FieldKind::F64 },
-    FieldSpec { offset: 24, width: 8, name: "weight", kind: FieldKind::F64 },
-    FieldSpec { offset: 32, width: 8, name: "issuer", kind: FieldKind::Bytes },
-    FieldSpec { offset: 40, width: 16, name: "payload_binding", kind: FieldKind::Bytes },
-    FieldSpec { offset: 56, width: 2, name: "frame_seq", kind: FieldKind::U16 },
-    FieldSpec { offset: 58, width: 2, name: "reserved", kind: FieldKind::U16 },
+    FieldSpec {
+        offset: 0,
+        width: 2,
+        name: "magic",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 2,
+        width: 2,
+        name: "version",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 4,
+        width: 2,
+        name: "intent_kind",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 6,
+        width: 2,
+        name: "flags",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 8,
+        width: 8,
+        name: "hyperplane_id",
+        kind: FieldKind::U64,
+    },
+    FieldSpec {
+        offset: 16,
+        width: 8,
+        name: "threshold",
+        kind: FieldKind::F64,
+    },
+    FieldSpec {
+        offset: 24,
+        width: 8,
+        name: "weight",
+        kind: FieldKind::F64,
+    },
+    FieldSpec {
+        offset: 32,
+        width: 8,
+        name: "issuer",
+        kind: FieldKind::Bytes,
+    },
+    FieldSpec {
+        offset: 40,
+        width: 16,
+        name: "payload_binding",
+        kind: FieldKind::Bytes,
+    },
+    FieldSpec {
+        offset: 56,
+        width: 2,
+        name: "frame_seq",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 58,
+        width: 2,
+        name: "reserved",
+        kind: FieldKind::U16,
+    },
 ];
 
 // ---------------------------------------------------------------------------
@@ -84,18 +137,78 @@ pub const INTENT_FIELDS: [FieldSpec; 11] = [
 
 /// HyperplaneRegister layout table (offsets in bytes).
 pub const HYPERPLANE_FIELDS: [FieldSpec; 12] = [
-    FieldSpec { offset: 0, width: 2, name: "magic", kind: FieldKind::U16 },
-    FieldSpec { offset: 2, width: 2, name: "version", kind: FieldKind::U16 },
-    FieldSpec { offset: 4, width: 2, name: "plane_kind", kind: FieldKind::U16 },
-    FieldSpec { offset: 6, width: 2, name: "flags", kind: FieldKind::U16 },
-    FieldSpec { offset: 8, width: 8, name: "plane_id", kind: FieldKind::U64 },
-    FieldSpec { offset: 16, width: 8, name: "normal_x", kind: FieldKind::F64 },
-    FieldSpec { offset: 24, width: 8, name: "normal_y", kind: FieldKind::F64 },
-    FieldSpec { offset: 32, width: 8, name: "normal_z", kind: FieldKind::F64 },
-    FieldSpec { offset: 40, width: 8, name: "offset", kind: FieldKind::F64 },
-    FieldSpec { offset: 48, width: 8, name: "binding", kind: FieldKind::Bytes },
-    FieldSpec { offset: 56, width: 2, name: "epoch", kind: FieldKind::U16 },
-    FieldSpec { offset: 58, width: 2, name: "reserved", kind: FieldKind::U16 },
+    FieldSpec {
+        offset: 0,
+        width: 2,
+        name: "magic",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 2,
+        width: 2,
+        name: "version",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 4,
+        width: 2,
+        name: "plane_kind",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 6,
+        width: 2,
+        name: "flags",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 8,
+        width: 8,
+        name: "plane_id",
+        kind: FieldKind::U64,
+    },
+    FieldSpec {
+        offset: 16,
+        width: 8,
+        name: "normal_x",
+        kind: FieldKind::F64,
+    },
+    FieldSpec {
+        offset: 24,
+        width: 8,
+        name: "normal_y",
+        kind: FieldKind::F64,
+    },
+    FieldSpec {
+        offset: 32,
+        width: 8,
+        name: "normal_z",
+        kind: FieldKind::F64,
+    },
+    FieldSpec {
+        offset: 40,
+        width: 8,
+        name: "offset",
+        kind: FieldKind::F64,
+    },
+    FieldSpec {
+        offset: 48,
+        width: 8,
+        name: "binding",
+        kind: FieldKind::Bytes,
+    },
+    FieldSpec {
+        offset: 56,
+        width: 2,
+        name: "epoch",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 58,
+        width: 2,
+        name: "reserved",
+        kind: FieldKind::U16,
+    },
 ];
 
 // ---------------------------------------------------------------------------
@@ -104,15 +217,60 @@ pub const HYPERPLANE_FIELDS: [FieldSpec; 12] = [
 
 /// ReceiptFrame layout table (offsets in bytes).
 pub const RECEIPT_FIELDS: [FieldSpec; 9] = [
-    FieldSpec { offset: 0, width: 2, name: "magic", kind: FieldKind::U16 },
-    FieldSpec { offset: 2, width: 2, name: "version", kind: FieldKind::U16 },
-    FieldSpec { offset: 4, width: 2, name: "alg_id", kind: FieldKind::U16 },
-    FieldSpec { offset: 6, width: 2, name: "flags", kind: FieldKind::U16 },
-    FieldSpec { offset: 8, width: 32, name: "binding", kind: FieldKind::Bytes },
-    FieldSpec { offset: 40, width: 16, name: "admissions_root_prefix", kind: FieldKind::Bytes },
-    FieldSpec { offset: 56, width: 2, name: "frame_seq", kind: FieldKind::U16 },
-    FieldSpec { offset: 58, width: 2, name: "payload_len", kind: FieldKind::U16 },
-    FieldSpec { offset: 60, width: 4, name: "digest", kind: FieldKind::Digest },
+    FieldSpec {
+        offset: 0,
+        width: 2,
+        name: "magic",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 2,
+        width: 2,
+        name: "version",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 4,
+        width: 2,
+        name: "alg_id",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 6,
+        width: 2,
+        name: "flags",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 8,
+        width: 32,
+        name: "binding",
+        kind: FieldKind::Bytes,
+    },
+    FieldSpec {
+        offset: 40,
+        width: 16,
+        name: "admissions_root_prefix",
+        kind: FieldKind::Bytes,
+    },
+    FieldSpec {
+        offset: 56,
+        width: 2,
+        name: "frame_seq",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 58,
+        width: 2,
+        name: "payload_len",
+        kind: FieldKind::U16,
+    },
+    FieldSpec {
+        offset: 60,
+        width: 4,
+        name: "digest",
+        kind: FieldKind::Digest,
+    },
 ];
 
 // ---------------------------------------------------------------------------

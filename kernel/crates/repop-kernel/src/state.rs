@@ -11,8 +11,8 @@
 
 #![no_std]
 
-use crate::refuse::Refusal;
 use crate::digest;
+use crate::refuse::Refusal;
 use core::sync::atomic::{AtomicU64, Ordering};
 
 /// Registry capacity: 4096 entity slots (P3 plan, cache-padded registry).

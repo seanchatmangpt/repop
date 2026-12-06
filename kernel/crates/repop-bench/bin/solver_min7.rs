@@ -13,8 +13,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
 use repop_kernel::{
-    evaluate, GEO_RADIUS_F64, GPM_RATE_F64, METRIC_WORD_GEO, METRIC_WORD_GPM, METRIC_WORD_NTE,
-    NTE_LIMIT_F64, VerdictCode,
+    evaluate, VerdictCode, GEO_RADIUS_F64, GPM_RATE_F64, METRIC_WORD_GEO, METRIC_WORD_GPM,
+    METRIC_WORD_NTE, NTE_LIMIT_F64,
 };
 
 /// Allocation-counting global allocator: counts every alloc; the gate asserts

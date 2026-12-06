@@ -41,13 +41,22 @@ fn receipt_229b_layout() {
     assert_eq!(decoded, r);
     let mut sealed_like = bytes;
     sealed_like[0..4].copy_from_slice(b"CGRC");
-    assert!(UnsealedReceipt::from_bytes(&sealed_like).is_err(), "sealed-tier magic refused");
+    assert!(
+        UnsealedReceipt::from_bytes(&sealed_like).is_err(),
+        "sealed-tier magic refused"
+    );
     let mut badv = bytes;
     badv[4] = 0x01;
-    assert!(UnsealedReceipt::from_bytes(&badv).is_err(), "version flip refused");
+    assert!(
+        UnsealedReceipt::from_bytes(&badv).is_err(),
+        "version flip refused"
+    );
     let mut badtag = bytes;
     badtag[5..13].copy_from_slice(b"XXXXXXXX");
-    assert!(UnsealedReceipt::from_bytes(&badtag).is_err(), "foreign domain tag refused");
+    assert!(
+        UnsealedReceipt::from_bytes(&badtag).is_err(),
+        "foreign domain tag refused"
+    );
 }
 
 /// 9. Foreign key: digest is keyed by issued_root; different key diverges,
@@ -57,9 +66,15 @@ fn receipt_foreign_key_refused() {
     let r = emit_sample(0);
     let other = emit(
         sample_delta(1),
-        &PhiLease { issued_root: [99u8; 32], ..sample_lease(0) },
+        &PhiLease {
+            issued_root: [99u8; 32],
+            ..sample_lease(0)
+        },
     );
-    assert_ne!(r.blake3_digest, other.blake3_digest, "different epoch key diverges");
+    assert_ne!(
+        r.blake3_digest, other.blake3_digest,
+        "different epoch key diverges"
+    );
     let bytes = r.to_bytes();
     assert_eq!(bytes.len(), 229);
     for i in 0..229 {
@@ -129,7 +144,7 @@ fn d_of(v: u64) -> [u8; 32] {
 /// presented tick) is refused at the runtime boundary.
 #[test]
 fn receipt_stale_lease_cannot_recommit() {
-    use repop_kernel::{Lease, Fresh};
+    use repop_kernel::{Fresh, Lease};
     let l = Lease::<Fresh>::new([4u8; 32], 4).with_issued_root([11u8; 32]);
     let fresh_phi = l.phi();
     let spent = l.spend(); // tick 0 -> 1: the ticket is consumed
@@ -150,10 +165,17 @@ fn receipt_stale_lease_cannot_recommit() {
     assert_eq!(s2.phi().tick, 1);
     // An exhausted lease is refused BEFORE any spend: tick >= ceiling law
     // via phi_check (the erased-boundary guard).
-    let exhausted = PhiLease { tick: 4, tick_ceiling: 4, ..sample_lease(0) };
+    let exhausted = PhiLease {
+        tick: 4,
+        tick_ceiling: 4,
+        ..sample_lease(0)
+    };
     assert_eq!(
         repop_kernel::receipt::phi_check(&exhausted),
-        Err(repop_kernel::Refusal::ExhaustedLease { tick: 4, tick_ceiling: 4 })
+        Err(repop_kernel::Refusal::ExhaustedLease {
+            tick: 4,
+            tick_ceiling: 4
+        })
     );
     assert!(repop_kernel::receipt::phi_check(&sample_lease(3)).is_ok());
 }
@@ -163,12 +185,8 @@ fn receipt_stale_lease_cannot_recommit() {
 #[test]
 fn receipt_source_scan_no_std() {
     for path in ["receipt.rs", "lease.rs", "state.rs", "refuse.rs"] {
-        let src = std::fs::read_to_string(format!(
-            "{}/src/{}",
-            env!("CARGO_MANIFEST_DIR"),
-            path
-        ))
-        .expect("source file present");
+        let src = std::fs::read_to_string(format!("{}/src/{}", env!("CARGO_MANIFEST_DIR"), path))
+            .expect("source file present");
         let body = src.split("#[cfg(test)]").next().expect("module body");
         let stripped = body
             .lines()

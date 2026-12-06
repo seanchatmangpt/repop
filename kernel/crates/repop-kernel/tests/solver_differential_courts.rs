@@ -8,9 +8,9 @@
 mod common;
 
 use common::{encode_frame, gen_corpus, oracle_mirror, LANE_SOLVER};
-use repop_kernel::VerdictCode;
 use repop_kernel::solver::ColdError;
-use repop_kernel::{evaluate, cold_validate};
+use repop_kernel::VerdictCode;
+use repop_kernel::{cold_validate, evaluate};
 
 const CORPUS_N: usize = 512;
 

@@ -21,15 +21,12 @@ fn pattern(n: usize) -> Vec<u8> {
     (0..n).map(|i| (i % 251) as u8).collect()
 }
 
-const EMPTY_HEX: &str =
-    "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262";
+const EMPTY_HEX: &str = "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262";
 
-const ABC_HEX: &str =
-    "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85";
+const ABC_HEX: &str = "6437b3ac38465133ffb63b75273a8db548c558465d79db03fd359c6cd5bd9d85";
 
 /// 2500-byte multi-chunk vector: `bytes(i % 251) for i in 0..2500`.
-const P2500_HEX: &str =
-    "95e809954ebdd862debeb347d5715c09e73d150cd0704d4bbd834993a730e2ff";
+const P2500_HEX: &str = "95e809954ebdd862debeb347d5715c09e73d150cd0704d4bbd834993a730e2ff";
 
 /// Keyed vectors (b3sum --keyed, b3sum 1.8.5, padded demo key): (len, hex).
 /// len 3 is the literal input "abc"; other lengths use the pattern input.
@@ -97,8 +94,7 @@ fn vendored_blake3_kat_keyed_witnessed_drift() {
         if *n <= 64 {
             let data = if *n == 3 {
                 b"abc".to_vec()
-            }
-            else {
+            } else {
                 pattern(*n)
             };
             assert_eq!(
@@ -113,7 +109,10 @@ fn vendored_blake3_kat_keyed_witnessed_drift() {
                 got, *expected,
                 "vendor copy now matches upstream at n=1000 — re-triage the D7 drift row"
             );
-            assert_eq!(got, "11694e91afb72b33091847397e4a942f45dc965561dfe12dcbc06cc14760d129");
+            assert_eq!(
+                got,
+                "11694e91afb72b33091847397e4a942f45dc965561dfe12dcbc06cc14760d129"
+            );
         }
     }
 }
